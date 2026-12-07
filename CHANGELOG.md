@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0 (2026-12-07)
+Gyro Public API 2.48.0: your own unique reference (`external_ref`) on a service, e.g. a CRM or order id
+(1-128 characters of A-Z a-z 0-9 . _ : -, unique in the account, case-sensitive; `.` and `..` alone are refused).
+- `get_service_external_ref`, `find_service_by_external_ref` (read): the reference of a service / the service that has a reference
+  (`service_id`, `type`, `status`, `product_line`; `404 external_ref_not_found` when none). A reference with `:` is looked up through the
+  `list_services` filter (same answer).
+- `set_service_external_ref` (`confirm: true`; `409 external_ref_exists` when another service has it, `422` for a cancelled service) and
+  `delete_service_external_ref` (`confirm: true`, `destructiveHint`; the service itself stays).
+- `list_services` and `list_servers` take an optional `external_ref` filter (exact match). 131 tools.
+
 ## 0.17.0 (2026-11-26)
 Gyro Public API 2.47.0: new servers from your own templates, also on Turkey VDS plans.
 - `list_templates`: custom templates of the account (`image` = `custom:<id>`, `min_disk_gb`, `size_gb`, `status`).
