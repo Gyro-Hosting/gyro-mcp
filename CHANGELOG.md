@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.19.0 (2026-12-14)
+Gyro Public API 2.49.0: reverse DNS (PTR) of server addresses.
+- `get_server_rdns` (read, `cloud_read`): every address of a server with `hostname`, `status` (`none`, `pending`, `active`, `error`),
+  `default` and the new `error` reason code (`hostname_reserved`, `invalid_hostname`, `ip_not_allowed`, `rejected`, `not_visible`,
+  `publish_failed`, `unknown`).
+- `set_server_rdns` (`confirm: true`, `cloud_write`): set the PTR name of one address; an empty hostname resets it to the automatic
+  default name. A change is published within a few minutes: `pending` until both of our name servers answer, then `active`. 133 tools.
+
 ## 0.18.0 (2026-12-07)
 Gyro Public API 2.48.0: your own unique reference (`external_ref`) on a service, e.g. a CRM or order id
 (1-128 characters of A-Z a-z 0-9 . _ : -, unique in the account, case-sensitive; `.` and `..` alone are refused).

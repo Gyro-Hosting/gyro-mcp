@@ -714,6 +714,23 @@ export function createGyroServer({ token, apiUrl, docsUrl, docs: sharedDocs, fet
       return run(api, 'DELETE', `/cloud/servers/${server_id}/snapshot-schedule`);
     });
 
+  // ---------------------------------------------------------------- reverse DNS (PTR) of server addresses (API 2.49.0, R2 2026-12-14 gcptr-yuz)
+  const RDNS_NOTE = ' Gyro Cloud Istanbul (tr-ist-1): status pending = saved, waiting until both of our name servers answer with the name (usually a few minutes); ' +
+    'active = published; error = could not be published, `error` holds the reason code (hostname_reserved, invalid_hostname, ip_not_allowed, rejected, not_visible, publish_failed, unknown); ' +
+    'default=true = the automatic name <a-b-c-d>.ip.gyrohosting.com.';
+  reg('get_server_rdns', 'Reverse DNS (PTR) of a server', 'Reverse DNS (PTR) entries of every address of a server (primary and additional IPv4).' + RDNS_NOTE + DATA_NOTE,
+    { server_id: id('server id') }, RO,
+    async ({ server_id }) => run(api, 'GET', `/cloud/servers/${server_id}/rdns`));
+  reg('set_server_rdns', 'Set or reset the reverse DNS (PTR) of an address', 'Set the PTR name of one address of a server; an empty hostname resets it to the automatic default name. ' +
+    'Names under Gyro domains and protected brand names are refused. For e-mail delivery the A record of the name should point to the same address. ' +
+    'Afterwards check get_server_rdns until status is active.' + RDNS_NOTE,
+    { server_id: id('server id'), ip: z.string().min(2).max(45).describe('an address of this server'),
+      hostname: z.string().max(253).describe('fully qualified name, e.g. mail.example.com; empty string resets to the default name'), confirm: CONFIRM }, WRITE,
+    async ({ server_id, ip, hostname, confirm }) => {
+      if (confirm !== true) return needConfirm(`reverse DNS of ${ip} on server ${server_id} -> ${hostname === '' ? 'the default name' : hostname}.`);
+      return run(api, 'PUT', `/cloud/servers/${server_id}/rdns`, { body: { ip, hostname } });
+    });
+
   // ---------------------------------------------------------------- private networks (VPC, Gyro Cloud Istanbul tr-ist-1) — R2 2026-11-15
   const VPCID = z.string().min(4).max(40).regex(/^[a-z0-9-]+$/).describe('VPC id (from list_vpcs)');
   const SUBID = z.string().min(4).max(40).regex(/^[a-z0-9-]+$/).describe('subnet id (from get_vpc)');
